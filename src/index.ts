@@ -30,7 +30,7 @@ interface AnalyzeResult {
 
 const SEVERITY_LABELS = ["Info", "Advisory", "Warn", "Block"];
 
-function runGauntletCI(
+export function runGauntletCI(
   workingDir: string,
   sensitivity: string,
   outputFormat: "json" | "sarif" | "text"
@@ -51,7 +51,7 @@ function runGauntletCI(
   };
 }
 
-function formatFindingsAsText(result: AnalyzeResult): string {
+export function formatFindingsAsText(result: AnalyzeResult): string {
   if (result.findings.length === 0) {
     return `No findings. ${result.rulesEvaluated} rules evaluated.${result.commitSha ? ` Commit: ${result.commitSha}` : ""}`;
   }
@@ -208,7 +208,9 @@ async function main() {
   // MCP servers communicate via stdio - no console.log after connect
 }
 
-main().catch((err) => {
-  process.stderr.write(`GauntletCI MCP server error: ${err}\n`);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    process.stderr.write(`GauntletCI MCP server error: ${err}\n`);
+    process.exit(1);
+  });
+}
